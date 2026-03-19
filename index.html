@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Fion App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --main: #ff8fa3; --bg: rgba(255, 255, 255, 0.95); }
+        body { margin: 0; font-family: sans-serif; background: #fff0f3 no-repeat center fixed; background-size: cover; height: 100vh; overflow: hidden; }
+        .app-shell { height: 100vh; display: flex; flex-direction: column; backdrop-filter: blur(5px); padding-top: env(safe-area-inset-top); }
+        .header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: var(--bg); border-bottom: 1px solid #eee; }
+        .main-content { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 100px; }
+        .page { display: none; }
+        .card { background: var(--bg); border-radius: 15px; padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); position: relative; }
+        .nav-bar { position: fixed; bottom: 0; width: 100%; height: 75px; background: var(--bg); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #eee; padding-bottom: env(safe-area-inset-bottom); z-index: 999; }
+        .nav-btn { flex:1; display: flex; flex-direction: column; align-items: center; color: #888; font-size: 11px; cursor: pointer; border:none; background:none; }
+        .nav-btn.active { color: var(--main); font-weight: bold; }
+        .nav-btn i { font-size: 22px; margin-bottom: 4px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+        .cal-day { padding: 12px 0; border-radius: 10px; cursor: pointer; font-size: 14px; }
+        .today { background: var(--main); color: white; }
+        .del { position: absolute; top: 5px; right: 10px; color: #ccc; cursor: pointer; padding: 5px; font-size: 14px; z-index: 10; }
+        .book-item { height: 100px; background: white; border-radius: 4px 15px 15px 4px; border-left: 8px solid var(--main); display: flex; align-items: center; justify-content: center; box-shadow: 4px 4px 10px rgba(0,0,0,0.1); margin-bottom: 15px; font-weight: bold; position: relative; }
+        input, textarea, select { width: 100%; padding: 10px; border: 1px solid #eee; border-radius: 10px; margin-top: 8px; box-sizing: border-box; }
+        .btn { background: var(--main); color: white; border: none; padding: 10px; border-radius: 10px; width: 100%; margin-top: 10px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div class="header">
+        <b style="color:var(--main); font-size:20px;">🌸 Fion App</b>
+        <input type="file" id="bgUp" hidden onchange="upBg(this)"><label for="bgUp" style="font-size:12px; border:1px solid var(--main); padding:3px 8px; border-radius:10px; color:var(--main)">换背景</label>
+    </div>
+    <div class="main-content">
+        <div id="p1" class="page"><div class="card"><h3 id="calM" style="text-align:center; color:var(--main); margin:0;"></h3><div class="cal-grid" id="calB"></div></div><div id="calT" class="card" style="display:none; text-align:center;"><p id="selD" style="font-weight:bold; color:var(--main);"></p><button class="btn" onclick="nav(2)">去记录</button></div></div>
+        <div id="p2" class="page"><div class="card"><h3>待办 ✅</h3><input id="tIn" placeholder="写点什么..."><button class="btn" onclick="addT()">添加</button></div><div id="tList"></div></div>
+        <div id="p3" class="page"><div class="card"><h3>日记 📖</h3><textarea id="dIn" rows="5" placeholder="今天心情..."></textarea><button class="btn" onclick="addD()">保存</button></div><div id="dList"></div></div>
+        <div id="p4" class="page"><div class="card" style="background:var(--main);color:white;text-align:center;">资产: <b id="totalA">0</b></div><div class="card"><h4>账户 <button onclick="addW()" style="float:right;font-size:10px;">+新增</button></h4><div id="wList"></div></div><div class="card"><h4>收支</h4><select id="bTy"><option>支出</option><option>收入</option></select><input type="number" id="bAm" placeholder="金额"><input id="bNo" placeholder="备注"><button class="btn" onclick="addB()">记一笔</button></div><div id="bList"></div></div>
+        <div id="p5" class="page"><div id="bS"><h3>收藏本 <button onclick="newBk()" style="float:right;font-size:10px;">+新建</button></h3><div id="bI"></div></div><div id="bD" style="display:none;"><button onclick="nav(5)" style="border:none;background:none;color:var(--main)">←返回</button><div class="card"><h3 id="bkTit"></h3><textarea id="bkIn" placeholder="内容..."></textarea><button class="btn" onclick="addBkP()">存入</button></div><div id="bkPs"></div></div></div>
+    </div>
+    <div class="nav-bar">
+        <div class="nav-btn" onclick="nav(1)"><i class="fa fa-calendar"></i>首页</div>
+        <div class="nav-btn" onclick="nav(2)"><i class="fa fa-list"></i>待办</div>
+        <div class="nav-btn" onclick="nav(3)"><i class="fa fa-edit"></i>日记</div>
+        <div class="nav-btn" onclick="nav(4)"><i class="fa fa-wallet"></i>记账</div>
+        <div class="nav-btn" onclick="nav(5)"><i class="fa fa-book"></i>收藏</div>
+    </div>
+</div>
+<script>
+    let curD = new Date().toLocaleDateString(), curB = -1;
+    const get = (k) => JSON.parse(localStorage.getItem(k) || (k==='f_t'||k==='f_bg'?'{}':'[]'));
+    const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    function nav(p) {
+        document.querySelectorAll('.page').forEach(el=>el.style.display='none');
+        document.querySelectorAll('.nav-btn').forEach((el,i)=>el.classList.toggle('active', i+1===p));
+        document.getElementById('p'+p).style.display='block';
+        if(p===5){document.getElementById('bS').style.display='block';document.getElementById('bD').style.display='none';}
+        render(p);
+    }
+    function render(p){
+        if(p===1){ const d=new Date(); document.getElementById('calM').innerText=(d.getMonth()+1)+'月'; const b=document.getElementById('calB'); b.innerHTML=''; const t=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); for(let i=1;i<=t;i++){ const ds=new Date(d.getFullYear(),d.getMonth(),i).toLocaleDateString(); b.innerHTML+=`<div class="cal-day ${i===d.getDate()?'today':''}" onclick="selDt('${ds}')">${i}</div>`;}}
+        if(p===2){ const d=get('f_t')[curD]||[]; document.getElementById('tList').innerHTML=d.map((v,i)=>`<div class="card"><span onclick="tgT(${i})" style="${v.ok?'text-decoration:line-through;opacity:0.5':''}">${v.txt}</span><b class="del" onclick="delT(${i})">✕</b></div>`).join('');}
+        if(p===3){ document.getElementById('dList').innerHTML=get('f_d').map((v,i)=>`<div class="card"><small>${v.time}</small><p>${v.txt}</p><b class="del" onclick="delD(${i})">✕</b></div>`).reverse().join('');}
+        if(p===4){ const w=get('f_w'), b=get('f_b'); let sum=0; w.forEach(v=>sum+=Number(v.b)); document.getElementById('totalA').innerText='￥'+sum.toFixed(2); document.getElementById('wList').innerHTML=w.map((v,i)=>`<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>${v.n} <small onclick="delW(${i})" style="color:#ccc">删</small></span><input type="number" value="${v.b}" style="width:70px;margin:0" onchange="upW(${i},this.value)"></div>`).join(''); document.getElementById('bList').innerHTML=b.map((v,i)=>`<div class="card">${v.ty} | ${v.no} <b>${v.ty==='支出'?'-':'+'}${v.am}</b><b class="del" onclick="delB(${i})">✕</b></div>`).reverse().join('');}
+        if(p===5){ document.getElementById('bI').innerHTML=get('f_s').map((v,i)=>`<div class="book-item" onclick="opBk(${i})">${v.tit}<b class="del" onclick="event.stopPropagation();delBk(${i})">✕</b></div>`).join('');}
+    }
+    function selDt(d){ curD=d; document.getElementById('calT').style.display='block'; document.getElementById('selD').innerText=d; }
+    function upBg(i){ const r=new FileReader(); r.onload=e=>{document.body.style.backgroundImage=`url(${e.target.result})`;localStorage.setItem('f_bg_img',e.target.result);}; r.readAsDataURL(i.files[0]);}
+    function addT(){ let i=document.getElementById('tIn'); if(!i.value)return; let d=get('f_t'); if(!d[curD])d[curD]=[]; d[curD].push({txt:i.value,ok:false}); set('f_t',d); i.value=''; render(2); }
+    function tgT(i){ let d=get('f_t'); d[curD][i].ok=!d[curD][i].ok; set('f_t',d); render(2); }
+    function delT(i){ let d=get('f_t'); d[curD].splice(i,1); set('f_t',d); render(2); }
+    function addD(){ let i=document.getElementById('dIn'); if(!i.value)return; let d=get('f_d'); d.push({txt:i.value,time:curD}); set('f_d',d); i.value=''; render(3); }
+    function delD(i){ let d=get('f_d'); d.splice(i,1); set('f_d',d); render(3); }
+    function addW(){ let n=prompt("账户名"); if(n){ let d=get('f_w'); d.push({n:n,b:0}); set('f_w',d); render(4); }}
+    function upW(i,v){ let d=get('f_w'); d[i].b=v; set('f_w',d); render(4); }
+    function delW(i){ if(confirm("删账户?")){let d=get('f_w'); d.splice(i,1); set('f_w',d); render(4); }}
+    function addB(){ let a=document.getElementById('bAm'), n=document.getElementById('bNo'), t=document.getElementById('bTy'); if(!a.value)return; let d=get('f_b'); d.push({am:a.value,no:n.value,ty:t.value}); set('f_b',d); a.value=''; n.value=''; render(4); }
+    function delB(i){ let d=get('f_b'); d.splice(i,1); set('f_b',d); render(4); }
+    function newBk(){ let t=prompt("书名"); if(t){ let d=get('f_s'); d.push({tit:t,ps:[]}); set('f_s',d); render(5); }}
+    function delBk(i){ if(confirm("删书?")){let d=get('f_s'); d.splice(i,1); set('f_s',d); render(5); }}
+    function opBk(i){ curB=i; document.getElementById('bS').style.display='none'; document.getElementById('bD').style.display='block'; const b=get('f_s')[i]; document.getElementById('bkTit').innerText=b.tit; rendBkP(); }
+    function addBkP(){ let i=document.getElementById('bkIn'); if(!i.value)return; let d=get('f_s'); d[curB].ps.push({t:i.value,d:new Date().toLocaleString()}); set('f_s',d); i.value=''; rendBkP(); }
+    function rendBkP(){ const b=get('f_s')[curB]; document.getElementById('bkPs').innerHTML=b.ps.map((v,i)=>`<div class="card"><small>${v.d}</small><p>${v.t}</p><b class="del" onclick="delBkP(${i})">✕</b></div>`).reverse().join(''); }
+    function delBkP(i){ let d=get('f_s'); d[curB].ps.splice(i,1); set('f_s',d); rendBkP(); }
+    window.onload = () => { if(localStorage.getItem('f_bg_img')) document.body.style.backgroundImage=`url(${localStorage.getItem('f_bg_img')})`; nav(1); };
+</script>
+</body>
+</html>
